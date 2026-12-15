@@ -4,11 +4,19 @@ import Link from 'next/link';
 import config from '@/sanity.config';
 
 export default function StudioPage() {
-  if (!process.env.NEXT_PUBLIC_SANITY_PROJECT_ID) {
+  const rawId = (process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || '').trim().replace(/^["']|["']$/g, '').toLowerCase();
+  const valid = /^[a-z0-9-]+$/.test(rawId);
+
+  if (!rawId || !valid) {
     return (
       <div className="login">
         <div className="panel" style={{ maxWidth: 560 }}>
-          <h1>Connect Sanity CMS (Free, Never Pauses)</h1>
+          <h1>{rawId ? 'Invalid Sanity Project ID' : 'Connect Sanity CMS (Free, Never Pauses)'}</h1>
+          {rawId && (
+            <div className="a-msg err" style={{ marginTop: 12 }}>
+              Your <code>NEXT_PUBLIC_SANITY_PROJECT_ID</code> contains invalid characters (spaces, uppercase, or symbols). It must be the short lowercase ID from <b>sanity.io/manage</b> (for example <code>ab12cd34</code>), not the project name or URL.
+            </div>
+          )}
           <p className="a-note" style={{ fontSize: 15, lineHeight: 1.7, color: '#ccc' }}>
             Follow these 3 quick steps to enable your dynamic photo &amp; category dashboard:
           </p>
